@@ -1,36 +1,158 @@
-Gesture 3D (Offline)
+# Gesture 3D 手势交互
 
-This app loads two 3D models and lets you control them with hand gestures via your camera.
+一个离线运行的 3D 模型手势控制工具。它通过摄像头识别双手姿态，让用户不用鼠标键盘也能对 3D 模型进行旋转、平移和缩放操作。
 
-Requirements
-- Python 3.9+
-- Offline install: you need local wheels for these packages
+项目适合用于 3D 展示、课堂演示、交互原型、手势控制实验和视觉交互作品展示。
 
-Install
-- If you want to recreate the environment: create a venv with Python 3.11 and run pip install -r requirements.txt
+## 功能特点
 
-Run
-- Use run.bat (double-click). You'll see a launcher with Start and Settings.
-- Settings lets you adjust rotate/translate/scale sensitivity (middle = default).
-- After Start, choose two models in the file pickers
-- Or run: .venv\Scripts\python.exe main.py left_model.glb right_model.glb
-- Optional: --bg white (default is black)
-- Optional: --camera 0
-- Optional: --no-launcher (skip the launcher UI)
-- Optional: --rotate-sensitivity 1.0 --translate-sensitivity 1.0 --scale-sensitivity 1.0
+- 离线运行，不需要联网调用服务。
+- 支持单模型和双模型两种模式。
+- 支持通过摄像头识别手势控制 3D 模型。
+- 支持中文 / English 界面切换，默认中文。
+- 启动器采用三步向导：选择模式、选择模型、设置并开始。
+- 摄像头画面以画中画方式显示在 3D 窗口上方。
+- 摄像头预览为镜像显示，更接近真实照镜子的操作体验。
+- 支持调整旋转、平移、缩放灵敏度。
 
-Controls
-- Two fists: scale both models together as a single group
-- Left fist: rotate left model
-- Right fist: rotate right model
-- Left open hand: translate left model
-- Right open hand: translate right model
-- A: toggle background black/white
-- S: toggle camera window
-- Q: quit
+## 运行环境
 
-Notes
-- Supported formats depend on Open3D, common ones include glb/gltf/obj/ply/stl/off/pcd.
-- Very large models may be slow; consider converting or decimating them.
-- Only the 3D models are shown; the camera feed is optional.
-- The hand model file is stored at models\hand_landmarker.task.
+- Windows
+- Python 3.9 或更高版本，推荐 Python 3.11
+- 可用摄像头
+
+依赖库：
+
+```bash
+open3d==0.19.0
+mediapipe==0.10.20
+opencv-python==4.10.0.84
+numpy==1.26.4
+```
+
+## 安装依赖
+
+如果你已经拿到完整项目，并且项目里包含 `.venv`，可以直接双击 `run.bat` 运行。
+
+如果需要重新安装环境：
+
+```bash
+pip install -r requirements.txt
+```
+
+## 启动方式
+
+双击运行：
+
+```text
+run.bat
+```
+
+启动后按界面提示操作：
+
+1. 选择单模型或双模型模式。
+2. 选择需要展示的 3D 模型文件。
+3. 根据需要调整手势灵敏度。
+4. 点击开始交互。
+
+## 支持的模型格式
+
+支持格式取决于 Open3D，常见格式包括：
+
+- `.glb`
+- `.gltf`
+- `.obj`
+- `.ply`
+- `.stl`
+- `.off`
+- `.pcd`
+
+如果模型特别大，加载和操作可能会变慢，建议先对模型进行压缩、减面或转换。
+
+## 手势操作说明
+
+### 双手握拳
+
+- 拉开双手：放大模型
+- 靠近双手：缩小模型
+
+### 单手握拳
+
+- 移动手掌：旋转对应模型
+- 单模型模式：默认用右手控制模型旋转
+- 双模型模式：左手控制左模型，右手控制右模型
+
+### 单手张开
+
+- 移动手掌：平移对应模型
+- 单模型模式：默认用右手移动模型
+- 双模型模式：左手移动左模型，右手移动右模型
+
+## 快捷键
+
+- `A`：切换黑色 / 白色背景
+- `S`：显示 / 隐藏摄像头窗口
+- `Q`：退出程序
+- `Esc`：返回启动器，重新选择模型
+
+快捷键在 3D 窗口和摄像头窗口中都可以使用。
+
+## 命令行运行
+
+也可以通过命令行直接启动：
+
+```bash
+.venv\Scripts\python.exe main.py left_model.glb right_model.glb
+```
+
+常用参数：
+
+```bash
+--bg white
+--camera 0
+--language zh
+--language en
+--no-launcher
+--rotate-sensitivity 1.0
+--translate-sensitivity 1.0
+--scale-sensitivity 1.0
+```
+
+示例：
+
+```bash
+.venv\Scripts\python.exe main.py cube.obj tetrahedron.obj --language zh --bg black
+```
+
+## 常见问题
+
+### 摄像头打不开
+
+请检查摄像头是否被微信、浏览器、会议软件或其他程序占用。也可以尝试切换摄像头编号：
+
+```bash
+.venv\Scripts\python.exe main.py --camera 1
+```
+
+### 模型无法加载
+
+请确认模型格式是否受 Open3D 支持。如果是 `.obj` 文件，建议确认它包含有效顶点和面数据。
+
+### 手势识别无反应
+
+请确认 `models/hand_landmarker.task` 文件存在。这个文件是 MediaPipe 手部识别模型，项目离线运行时需要它。
+
+### 操作不够灵敏或太灵敏
+
+在启动器最后一步调整旋转、平移、缩放灵敏度。中间值是默认值，数值越低越稳，数值越高越快。
+
+## 项目说明
+
+本项目使用：
+
+- OpenCV 读取摄像头画面
+- MediaPipe HandLandmarker 识别手部关键点
+- Open3D 加载和渲染 3D 模型
+- Tkinter 构建启动器和设置界面
+
+所有处理都在本机完成，不上传摄像头画面或模型文件。
